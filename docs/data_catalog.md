@@ -1,14 +1,14 @@
 # Data Catalog: Gold Layer
 
 ## Overview
-The Gold layer is the business-ready layer of the warehouse. It is modeled as a **star schema**: one fact table (`fact_trips`) surrounded by five dimension tables. All Gold objects are **views** built on top of the Silver layer, and they are the only objects Power BI connects to.
+The Gold layer is the business-ready layer of the warehouse. It is modeled as a **star schema**: one fact table (`fact_trips`) surrounded by five dimension tables. All Gold objects are **tables** rebuilt from the Silver layer by `EXEC gold.load_gold`, and they are the only objects Power BI connects to.
 
 | Object | Type | Grain (one row = …) | Approx. rows |
 |---|---|---|---|
 | `gold.fact_trips` | Fact | One valid Divvy trip | ~5.4M |
 | `gold.dim_date` | Dimension | One calendar day in 2025 | 365 |
 | `gold.dim_weather` | Dimension | One day of weather at Chicago O'Hare | 365 |
-| `gold.dim_station` | Dimension | One Divvy station (plus one dockless row) | ~1,800 |
+| `gold.dim_station` | Dimension | One Divvy station (plus one dockless row) | ~3,400 |
 | `gold.dim_bike_type` | Dimension | One bike type | 2 |
 | `gold.dim_rider_type` | Dimension | One rider type | 2 |
 
@@ -87,7 +87,7 @@ The Gold layer is the business-ready layer of the warehouse. It is modeled as a 
 
 | Column | Data Type | Description |
 |---|---|---|
-| `station_key` | INT | Surrogate primary key generated in the warehouse. |
+| `station_key` | INT | Surrogate primary key generated in the warehouse. `0` = the dockless row. |
 | `station_id` | NVARCHAR(50) | Station identifier from Divvy, e.g. `CHI00285`; `n/a` for the dockless row. |
 | `station_name` | NVARCHAR(255) | Cleaned station name, e.g. `Lincoln Ave & Diversey Pkwy`. |
 | `latitude` | DECIMAL(9,6) | Station latitude. |
