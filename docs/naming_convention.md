@@ -11,6 +11,7 @@ This document defines the naming rules for schemas, tables, columns, stored proc
 6. [Indexes and Variables](#indexes-and-variables)
 7. [Data Values](#data-values)
 8. [Files and Folders](#files-and-folders)
+9. [Analytics Files](#analytics-files)
 
 ---
 
@@ -143,3 +144,41 @@ Added by the warehouse, not from the source.
 | Data quality tests | `tests/quality_checks_<layer>.sql` | `tests/quality_checks_gold.sql` |
 | Diagrams | `docs/<topic>.png` (+ `.drawio` source) | `docs/data_flow.png` |
 | Raw data | `datasets/<source>/` | `datasets/divvy/`, `datasets/weather/` |
+
+## Analytics Files
+ 
+### File names: `<NN>_<topic>.sql`
+| Part | Rule | Example |
+|---|---|---|
+| `<NN>` | Two-digit number giving the **reading order**, from general to specific | `01`, `02` |
+| `<topic>` | Business area the file covers, in snake_case | `rider_behavior`, `weather_impact` |
+ 
+The number keeps files in a logical order on GitHub; without it they would sort alphabetically.
+ 
+| File | Covers |
+|---|---|
+| `01_overview.sql` | Data exploration and headline KPIs |
+| `02_rider_behavior.sql` | Q1–Q3: member vs. casual, casual hotspots, seasonality |
+| `03_weather_impact.sql` | Q4–Q6: rain and snow, weather sensitivity, temperature |
+| `04_operations.sql` | Q7–Q8: station imbalance, peak hours |
+ 
+A new topic gets the next number, e.g. `05_holiday_effects.sql`.
+ 
+### Query labels: `Q<question>.<sub-question>`
+Every query starts with a comment linking it to a business question in the README:
+```sql
+-- Q4.2 Fairer comparison: rain vs. dry WITHIN THE SAME MONTH
+```
+| Part | Meaning |
+|---|---|
+| `Q4` | Business question 4 in the README |
+| `.2` | Second query answering that question |
+ 
+Exploration queries that do not answer a business question use the file number instead: `-- 1.3 Trip duration distribution`.
+ 
+### Rules for analytics queries
+- **Read-only**: only `SELECT` statements; never change data.
+- **Gold layer only**: query `gold.*` tables, never `bronze` or `silver`.
+- **Readable output columns**: name results by meaning and unit, e.g. `avg_daily_trips`, `pct_casual`, `avg_duration_min`.
+- **Percent columns** start with `pct_`; **averages** with `avg_`; **counts** use a plural noun (`trips`, `days`).
+ 
